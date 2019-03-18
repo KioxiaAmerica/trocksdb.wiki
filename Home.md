@@ -147,7 +147,9 @@ The last level can hold up to <total number of key-value-pairs> keys.  Each high
    * memtables should be sized so that the set of them (compaction_trigger * write_buffer_size) is about the size of L1 after values are stripped; maybe a little less than that.  That way the compaction into L1 will not make it grossly mis-sized.
    * With 16B keys/800B values, each SST having 1e4 k/vs; L1 having 10 SSTs; and compaction_trigger of 4: you want (compaction_trigger * write_buffer_size) = 1e4*10*900 = 9e7.  compaction_trigger of 4 suggests write_buffer_size of 2.2e7=22MB.  But it needs to be at least 8x the L1 size to engage the new code that fixes the L0 compaction score, so make it, say, 40MB.
    * We may use a bigger value later as we understand the tradeoffs better. 
-* Frequently Asked Questions (FAQ)
+
+## Frequently Asked Questions (FAQ)
+
    * How do I find my write amp?
       * TBD (currently the SUM write amp defines the total (keys and values) database write amp
       * The other write amplification metrics in compactions stats still need to be verified.
