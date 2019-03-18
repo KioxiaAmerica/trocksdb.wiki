@@ -1,26 +1,36 @@
-Welcome to the trocksdb wiki!
+# Welcome to the trocksdb wiki!
 
-TRocks User Guide (Draft version 0.6)
+# TRocks User Guide (Draft version 0.6)
+
 Intended for Database Administrators using Ubuntu version 16 or higher.
-Introduction
+
+# Introduction
+
 Persistent key-value stores (i.e. RocksDB, LevelDB, etc.) are a critical component in many data-intensive applications. However, the normal approach using Log-Structured Merge-Trees (LSM-trees) requires that keys and values are sorted, which leads to a high write amplification (as well as I/O amplification). If a storage engine could separate keys from values, this could benefit write amplification with minimal impact to the high write performance associated with normal key-value stores based solely on LSM-trees.
 TRocks solves the problem of separating keys from values. The keys are stored in the LSM-tree for efficient lookups, and although the LSM-tree still suffers from a high write amplification, only the keys are effected. On the other hand, values are stored in a ring buffer, which does not need to be sorted for efficient lookups. TRocks is targeted at value sizes that are at least two times larger than the key size. The larger the value, the more beneficial TRocks can be over traditional key-value stores. 
-Installation
+
+# Installation
+
 Supported Platforms:
 * Ubuntu 16 and higher
 * CentOS 7
 * Windows (requires a separate set of installation instructions)
 Once you have downloaded the TRocks repository, navigate to the folder and ensure that you have all of the necessary dependencies, which are listed in the file at INSTALL.md.
 Then execute the command:
+
 > INDIRECT_VALUE_SUPPORT=1 CFLAGS=-DINDIRECT_VALUE_SUPPORT make -j24 release
+
 System Settings
 File Handles:
 You need to set the number of simultaneous open file handles globally.
+
 > vim /root/.bashrc
+
 ulimit -u unlimited
 *Or 500000, or whatever limit you prefer.
  
-TRocks Options 
+# TRocks Options 
+
 You can locate our default options files in the tools directory.
 “db_bench” is the default benchmarking utility for Rocksdb and TRocks. 
 MySQL (and MariaDB) are also supported, their installation instructions will not be listed here.
@@ -56,7 +66,10 @@ Simple Settings Instructions
    * fraction_remapped_during_active_recycling=15
    * fragmentation_active_recycling_trigger=25
    * fragmentation_active_recycling_klaxon=50
-Advanced Settings Instructions
+
+
+# Advanced Settings Instructions
+
 These settings are intended for developers.
 * max_bytes_for_level_multiplier=10
 * target_file_size_base= (TO-DO – Update based on the total number of expected keys)
@@ -102,7 +115,8 @@ These settings are intended for developers.
       * fragmentation_active_recycling_trigger=30
       * fragmentation_active_recycling_klaxon=50
 
-Suggested constraints for our Database:
+## Suggested constraints for our Database:
+
 * Do not exceed 100K SSTs or 100K Vlog files
    * Do not exceed 200K combined opened file handles.
    * More than 200K file handles is certainly allowed, but may not be possible based on the Level 1 holding at least <level0_file_num_compaction_trigger> files and scaling that to the total size of the database.
@@ -118,7 +132,8 @@ Suggested constraints for our Database:
 
 The last level can hold up to <total number of key-value-pairs> keys.  Each higher level is a factor of <max_bytes_for_level_multiplier> smaller. So assuming max_bytes_for_level_multiplier=10), level (num_levels-1) will have total number of key-value-pairs/10 keys and level 1 will have total number of key-value-pairs/(max_bytes_for_level_multiplier)^(num_levels-1).
 
-Notes:
+## Notes:
+
 * L1 is special in that every L0->L1 compaction uses all the files in L1, because the keys come in random order and the keys in every L0 file span the entire keyspace.  If L1 is way too big, every file in L1 will participate in every compaction and there will be no way to start multiple compactions because all the files will be busy.  In addition, the compaction to L1 will be slow because it is dealing with so many files, and L0 will start to overfill because files can't get out to L1. This will lead to throttling the host path. [Need Citation]
 * There will need to be some experimenting, and perhaps some new code, to get the size of L0 right.  If compactions into L1 bog down, the system responds by compacting from L0 back into L0, which means some of the SSTs in L0 have had values split off but most haven't.  I think this case is rare and we could avoid it if we need to with no code changes.
 * Explaining Compaction:
