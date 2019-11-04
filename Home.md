@@ -159,7 +159,7 @@ The last level can hold up to <total number of key-value-pairs> keys.  Each high
       * db_bench file, command line, myrocks file, other?
    * Release Notes (TBD - Wiki Page)
    * Unanswered question?
-      * Contact maintainer: Remington Brasga at Remington.Brasga@taec.toshiba.com
+      * Contact maintainer: Remington Brasga at Remington.Brasga@kioxia.com.com
 
 
 
